@@ -3,32 +3,160 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #f8fafc;
-    }
-
-    h1 {
-      font-size: clamp(3rem, 10vw, 6rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-    }
-  </style>
+  <title>Quán Nhỏ Đầu Hẻm</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <h1>Hello</h1>
+<body class="theme-morning">
+  <!-- Setup / New Game Screen -->
+  <div id="setup-screen" class="setup-screen">
+    <div class="setup-card">
+      <div class="brand-badge">🇻🇳 Game mô phỏng kinh doanh Việt Nam</div>
+      <h1>Quán Nhỏ Đầu Hẻm</h1>
+      <p class="setup-story">
+        Trước khi lên Đà Lạt trồng hoa, dì giao lại cho bạn <strong>2.000.000 đ</strong> vốn cùng góc bán hàng nhỏ đầu hẻm.
+        Tự tay gói hoa, pha trà sữa, bán cơm tấm, đi chợ đêm, tích vàng và dựng cơ ngơi của riêng bạn!
+      </p>
+
+      <div class="setup-section">
+        <h2>1. Chọn nơi khởi nghiệp</h2>
+        <div id="city-choices" class="choice-grid"></div>
+      </div>
+
+      <div class="setup-section">
+        <h2>2. Chọn tiệm mở đầu (sau có thể mở thêm hết!)</h2>
+        <div id="stall-choices" class="choice-grid"></div>
+      </div>
+
+      <div class="setup-actions">
+        <button id="btn-start-game" class="btn-primary">🚀 Bắt đầu lập nghiệp</button>
+        <button id="btn-continue-game" class="btn-secondary hidden">▶️ Chơi tiếp bản lưu cũ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Game App -->
+  <div id="game-app" class="app hidden">
+    <!-- HUD -->
+    <header class="hud">
+      <div class="hud-row">
+        <div class="hud-pills">
+          <span class="pill money">💰 <span id="hud-money">0 đ</span></span>
+          <span class="pill">📅 Ngày <span id="hud-day">1</span> · <span id="hud-slot">Sáng</span></span>
+          <span class="pill" id="hud-weather">☀️ Nắng đẹp</span>
+          <span class="pill">⭐ Uy tín <span id="hud-rep">10</span></span>
+          <span class="pill event hidden" id="hud-event"></span>
+        </div>
+        <div class="hud-controls">
+          <button id="btn-mute" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+          <button id="btn-save" class="icon-btn" title="Lưu game">💾</button>
+          <button id="btn-reset" class="icon-btn" title="Chơi lại từ đầu">🔄</button>
+        </div>
+      </div>
+      <div class="energy-wrap">
+        <span>⚡ Năng lượng</span>
+        <div class="bar"><div id="hud-energy-bar" class="bar-fill" style="width:100%"></div></div>
+        <span id="hud-energy-text">100/100</span>
+        <span style="margin-left:auto; font-weight:700;" id="hud-city-label"></span>
+      </div>
+    </header>
+
+    <!-- Tab: Counter -->
+    <main id="tab-counter" class="tab-view">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>🏪 Quầy bán hàng</h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="pill">Đã phục vụ: <span id="day-served">0</span>/<span id="day-quota">6</span></span>
+            <button id="btn-end-day" class="btn-secondary btn-sm">🌙 Nghỉ bán & Tổng kết</button>
+          </div>
+        </div>
+        <div id="stall-tabs" class="stall-tabs"></div>
+        <div id="counter-area"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>📒 Nhật ký hôm nay</h2>
+          <span style="font-size:0.82rem; color:var(--muted);">Doanh thu: <strong id="day-revenue">0 đ</strong></span>
+        </div>
+        <div id="day-log" class="log-list"></div>
+      </div>
+    </main>
+
+    <!-- Tab: Market -->
+    <main id="tab-market" class="tab-view hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>🛒 Chợ đầu mối</h2>
+          <span style="font-size:0.82rem; color:var(--muted);" id="market-note"></span>
+        </div>
+        <div id="market-list" class="grid-3"></div>
+      </div>
+    </main>
+
+    <!-- Tab: Finance -->
+    <main id="tab-finance" class="tab-view hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>🏦 Ngân hàng & Vàng</h2>
+          <span class="pill">Giá vàng hôm nay: <strong id="gold-price">0 đ</strong>/chỉ</span>
+        </div>
+        <div id="finance-area" class="grid-2"></div>
+      </div>
+    </main>
+
+    <!-- Tab: Home & Upgrades -->
+    <main id="tab-home" class="tab-view hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>🏡 Cơ ngơi & Nâng cấp</h2>
+          <span class="pill" id="home-summary"></span>
+        </div>
+        <div id="upgrades-area" class="grid-2"></div>
+      </div>
+    </main>
+
+    <!-- Tab: Relax / Fishing -->
+    <main id="tab-relax" class="tab-view hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>🎣 Hồ câu thư giãn</h2>
+          <span class="pill">Cá đã câu: <strong id="fish-count">0</strong></span>
+        </div>
+        <div class="pond">
+          <div id="pond-bobber" class="bobber">🛟</div>
+          <div id="pond-status" class="pond-status">Thả cần để thư giãn, hồi năng lượng và kiếm thêm tiền nhé!</div>
+          <button id="btn-fish" class="btn-primary">🎣 Thả cần câu</button>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button id="btn-rest-tea" class="btn-teal">🍵 Uống trà đá nghỉ ngơi (+25⚡, -15.000đ)</button>
+          <button id="btn-sleep-early" class="btn-secondary">🛌 Đi ngủ sang ngày mới</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="counter"><span class="ico">🏪</span>Đứng quầy</button>
+    <button class="nav-btn" data-tab="market"><span class="ico">🛒</span>Chợ hàng</button>
+    <button class="nav-btn" data-tab="finance"><span class="ico">🏦</span>Tài chính</button>
+    <button class="nav-btn" data-tab="home"><span class="ico">🏡</span>Cơ ngơi</button>
+    <button class="nav-btn" data-tab="relax"><span class="ico">🎣</span>Giải trí</button>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Day Summary Modal -->
+  <div id="summary-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="summary-title">🌙 Tổng kết Ngày 1</h3>
+      <div id="summary-body" class="summary-rows"></div>
+      <button id="btn-next-day" class="btn-primary" style="width:100%;">☀️ Sang ngày mới</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
 </body>
 </html>
